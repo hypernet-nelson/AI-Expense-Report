@@ -1,0 +1,21 @@
+# 個人資料（程式執行後產生，不要提交）
+config.json
+history.json
+distance_cache.json
+logs/
+填寫結果/
+# 打包產出
+發佈/
+build/
+dist/
+*.spec
+*.zip
+# 含真實行程／客戶資料的原始截圖
+GOOGLE行事曆操作的步驟/
+GOOGLE規則/
+圖示更新/
+# 其他
+__pycache__/
+*.pyc
+*.lnk
+release/
