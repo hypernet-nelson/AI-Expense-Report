@@ -95,7 +95,7 @@ def can_self_update():
 
 def prepare(update_dir, info):
     """複製並解壓新版到暫存資料夾 → 回傳新版程式資料夾（含 exe）"""
-    work = Path(tempfile.mkdtemp(prefix="paneltool_update_"))
+    work = Path(tempfile.mkdtemp(prefix="aiexpense_update_"))
     z = work / info["zip"]
     if info.get("url"):                                   # GitHub Releases
         import urllib.request
