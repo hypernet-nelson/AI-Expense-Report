@@ -26,7 +26,7 @@ import openpyxl
 from playwright.sync_api import sync_playwright
 
 APP_NAME = "AI智能報帳系統"
-APP_VERSION = "1.10"
+APP_VERSION = "1.11"
 # 打包成執行檔時，設定、紀錄、範本都放在執行檔旁邊（不是放在解壓縮的暫存位置）
 BASE_DIR = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
