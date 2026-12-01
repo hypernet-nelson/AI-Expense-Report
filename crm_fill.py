@@ -26,7 +26,7 @@ import openpyxl
 from playwright.sync_api import sync_playwright
 
 APP_NAME = "AI智能報帳系統"
-APP_VERSION = "1.9"
+APP_VERSION = "1.10"
 # 打包成執行檔時，設定、紀錄、範本都放在執行檔旁邊（不是放在解壓縮的暫存位置）
 BASE_DIR = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
@@ -57,6 +57,7 @@ DEFAULT_CONFIG = {
     "default_item": "593010",
     "parking_item": "593013",     # 行程說明欄寫「停車費 60」時，另外一筆用這個項目代號
     "consumable_item": "5901",    # 行程說明欄寫「耗材 80 壓條」時，另外一筆用這個項目代號（備註＝品項）
+    "etc_item": "593014",         # 行程說明欄寫「ETC 60」時，另外一筆用這個項目代號（工程-過路費 eTag）
     "mileage_items": ["593010", "593011"],  # 要填里程數（油資）：沒填會黃色提醒，仍可上傳
     "mileage_optional_items": ["593012", "613010", "613011", "613012"],  # 里程數可填可不填：不擋也不提醒
     # 其他項目（停車費、耗材…）不用填里程數，填了只提醒，上傳時略過

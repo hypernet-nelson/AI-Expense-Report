@@ -1169,7 +1169,7 @@ class CalendarStep(QWidget):
         head.addWidget(btn)
         inner.addLayout(head)
         line = QHBoxLayout()
-        line.addWidget(label("有地點的會用 Google 地圖算公里數（設定「只算當天最遠」時，一天只列最遠那一筆來回，其他地點不另列；停車費、耗材照列）。"
+        line.addWidget(label("有地點的會用 Google 地圖算公里數（設定「只算當天最遠」時，一天只列最遠那一筆來回，其他地點不另列；停車費、ETC、耗材照列）。"
                              "沒有地點的只會把標題放進備註，金額要自己填。同一天連續去同一個地點只算一筆。", f"color: {T('faint')}; font-size: 11.5px;", wrap=True), 1)
         self.show_filtered = QCheckBox("顯示被過濾的行程")
         self.show_filtered.setStyleSheet(f"color: {T('muted')}; font-size: 12px;")
@@ -1211,7 +1211,7 @@ class CalendarStep(QWidget):
                f"　・　里程：每個地點各自來回（每趟分開算）" if cfg.get("mileage_mode") == "each" else
                f"　・　里程：依序串接，回程{'要算' if cfg.get('round_trip', True) else '不算'}")
             + f"　・　項目代號：{item} {core.ITEM_NAMES.get(item, '')}"
-            f"　・　油資：{cfg.get('mileage_rate')} 元/公里　・　說明欄的停車費（{cfg.get('parking_item', '593013')}）、耗材（{cfg.get('consumable_item', '5901')}）各自另成一筆"
+            f"　・　油資：{cfg.get('mileage_rate')} 元/公里　・　說明欄的停車費（{cfg.get('parking_item', '593013')}）、ETC（{cfg.get('etc_item', '593014')}）、耗材（{cfg.get('consumable_item', '5901')}）各自另成一筆"
             "　（要改請到「設定」）")
 
     def quick(self, name):
@@ -1490,7 +1490,7 @@ class SourceCard(QFrame):
         if help_slot:
             info = QPushButton("!  使用規則說明")
             info.setCursor(Qt.PointingHandCursor)
-            info.setToolTip("Google 日曆的行程要怎麼填，程式才讀得到公里數、案號、停車費、耗材")
+            info.setToolTip("Google 日曆的行程要怎麼填，程式才讀得到公里數、案號、停車費、ETC、耗材")
             info.setStyleSheet(f"QPushButton {{ background: {T('panel')}; color: {T('warn')}; border: 1.5px solid {T('warn')};"
                                " border-radius: 11px; padding: 3px 10px; font-size: 12.5px; font-weight: 800; text-align: left; }"
                                f"QPushButton:hover {{ background: {_tint('warn', 30)}; }}")
@@ -1623,7 +1623,7 @@ class RulesDialog(QDialog):
         root.setContentsMargins(22, 18, 22, 18)
         root.setSpacing(10)
         root.addWidget(label("Google 日曆使用規則", f"font-size: 20px; font-weight: 800; color: {T('ink')};"))
-        root.addWidget(label("在 Google 日曆建立行程時照下圖填，程式就能自動讀出日期、公里數、油資、案號、客戶名稱、停車費和耗材。",
+        root.addWidget(label("在 Google 日曆建立行程時照下圖填，程式就能自動讀出日期、公里數、油資、案號、客戶名稱、停車費、ETC 過路費和耗材。說明欄寫「ETC 60」會另外產生一筆過路費（項目 593014）。",
                              f"font-size: 13.5px; color: {T('muted')};", wrap=True))
         self.path = os.path.join(GUIDE_DIR, "rules.png")
         self._pixmap = QPixmap(self.path)

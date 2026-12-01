@@ -114,6 +114,10 @@ SEPARATORS = r"\s\-_—–－~～:：、,，/／|｜.。·•"
 PARKING_RE = re.compile(r"停車費\s*[:：=]?\s*(?:NT\$|\$)?\s*(\d[\d,]*(?:\.\d+)?)\s*元?")
 
 
+# 說明欄裡的 ETC 過路費，例如「ETC 60」「etc：120元」「ETC$80」（不分大小寫；英文單字裡的 etc 不算，後面一定要有金額）
+ETC_RE = re.compile(r"(?<![A-Za-z])ETC(?![A-Za-z])\s*[:：=]?\s*(?:NT\$|\$)?\s*(\d[\d,]*(?:\.\d+)?)\s*元?", re.I)
+
+
 # 說明欄裡的耗材，例如「耗材 80 壓條」「耗材：壓條 80元」「耗材 80」（品項可以寫在金額前面或後面）
 CONSUMABLE_RE = re.compile(r"耗材[\s:：=]*(?P<pre>[^\d\n$]*?)[\s$]*(?:NT\$)?(?P<amt>\d[\d,]*(?:\.\d+)?)\s*元?[ \t]*(?P<post>[^\n]*)")
 _YUAN_RE = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*元")
@@ -125,7 +129,7 @@ def parse_consumables(description):
     items = []
     for m in CONSUMABLE_RE.finditer(text):
         amount = core._number_text(m.group("amt").replace(",", ""))
-        post = re.split(r"停車費|耗材", m.group("post"))[0]  # 同一行後面接著寫的停車費、下一筆耗材不算品項
+        post = re.split(r"停車費|耗材|(?<![A-Za-z])ETC(?![A-Za-z])", m.group("post"), flags=re.I)[0]  # 同一行後面接著寫的停車費、ETC、下一筆耗材不算品項
         yuan = _YUAN_RE.search(post)
         if yuan and not re.match(r"\s*元", text[m.end("amt"):]):  # 「耗材 2包 80元」：金額是 80，「2包」是品項
             post = (m.group("amt") + post[:yuan.start()] + post[yuan.end():]).strip()
@@ -148,6 +152,17 @@ def parse_parking(description):
     return amounts
 
 
+def parse_etc(description):
+    """回傳說明欄裡每一筆 ETC 過路費的金額（文字），沒有就是空清單。"""
+    text = unicodedata.normalize("NFKC", description or "")
+    amounts = []
+    for m in ETC_RE.finditer(text):
+        amount = core._number_text(m.group(1).replace(",", ""))
+        if amount and float(amount) > 0:
+            amounts.append(amount)
+    return amounts
+
+
 def parse_case(description):
     """從說明欄找「案號 + 客戶名稱」，例如 EN2026050010-國防部-情次室。
 
@@ -155,7 +170,7 @@ def parse_case(description):
     回傳 (案號, 客戶名稱)，找不到就是空字串。客戶名稱裡的分隔符號統一成「-」。
     """
     text = unicodedata.normalize("NFKC", description or "")
-    text = CONSUMABLE_RE.sub("", PARKING_RE.sub("", text)).replace("停車費", "").replace("耗材", "")  # 停車費、耗材不算客戶名稱
+    text = CONSUMABLE_RE.sub("", ETC_RE.sub("", PARKING_RE.sub("", text))).replace("停車費", "").replace("耗材", "")  # 停車費、ETC、耗材不算客戶名稱
     m = CASE_RE.search(text)
     if not m:
         return "", ""
@@ -321,6 +336,7 @@ def plan_rows(events, cfg):
             "return": 回程 {"origin", "destination", "label"} 或 None, "note": 給畫面看的說明（可省略）}]
 
     說明欄有「停車費 60」：緊接在那個行程後面另外一筆停車費（項目代號用設定的 parking_item、備註「停車費」）。
+    說明欄有「ETC 60」：另外一筆過路費（etc_item，預設 593014、備註「ETC」）。
     說明欄有「耗材 80 壓條」：再另外一筆耗材（consumable_item、備註「壓條」；沒寫品項就留空，畫面會提醒）。
     """
     start_name = (cfg.get("start_name") or "起點").strip()
@@ -350,6 +366,11 @@ def plan_rows(events, cfg):
                 fee.update({"項目代號": cfg.get("parking_item") or "593013", "備註": "停車費", "原幣金額": amount})
                 parking.append({"row": fee, "origin": None, "destination": None, "label": "停車費", "return": None,
                                 "note": f"由行程「{ev['title'][:30]}」說明欄的停車費 {amount} 元產生"})
+            for amount in parse_etc(ev.get("description")):
+                fee = {k: v for k, v in row.items() if k in ("日期", "類別代號", "專案代號", "客戶名稱")}
+                fee.update({"項目代號": cfg.get("etc_item") or "593014", "備註": "ETC", "原幣金額": amount})
+                parking.append({"row": fee, "origin": None, "destination": None, "label": "ETC", "return": None,
+                                "note": f"由行程「{ev['title'][:30]}」說明欄的 ETC {amount} 元產生"})
             for amount, item_name in parse_consumables(ev.get("description")):
                 fee = {k: v for k, v in row.items() if k in ("日期", "類別代號", "專案代號", "客戶名稱")}
                 fee.update({"項目代號": cfg.get("consumable_item") or "5901", "原幣金額": amount})

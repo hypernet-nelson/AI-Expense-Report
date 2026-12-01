@@ -85,7 +85,7 @@ python crm_fill.py 檔案.xlsx [--doc 既有單號] [--headless] [--no-keep] [--
 ### 4.2 Google 日曆（`calendar_sync.py`）
 - 用使用者的**iCal 非公開網址**讀行程（`icalendar` + `recurring_ical_events`，時區 Asia/Taipei）；全天行程不列入。
 - 標題 → 備註；地點 → 用 Google 地圖算公里數；說明欄第一行「EN2026000001 客戶名稱」→ 專案代號＋客戶名稱。
-- 說明欄「停車費 40」→ 另一筆停車費（`parking_item`，593013）；「耗材 40 買壓條」→ 另一筆耗材（`consumable_item`，5901）。
+- 說明欄「停車費 40」→ 另一筆停車費（`parking_item`，593013）；「ETC 60」→ 另一筆過路費（`etc_item`，593014，不分大小寫）；「耗材 40 買壓條」→ 另一筆耗材（`consumable_item`，5901）。
 - `exclude_keywords`：標題含這些字的行程略過（比對時忽略括號、空白、全半形、大小寫）。
 - 公里數：`MapsRouter` 在背景開瀏覽器查 Google 地圖開車路線，結果存 `distance_cache.json`。
   - `distance_mode`：average（最近＋最遠 ÷2，預設）／shortest／longest
