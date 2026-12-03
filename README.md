@@ -1,21 +1,79 @@
-# AI智能報帳系統（原始碼交接）
+# AI智能報帳系統
 
-**下載**：到 [Releases](https://github.com/hypernet-nelson/expense-report/releases) 下載最新的 `AIExpenseReport.zip`，解壓後執行 `AI智能報帳系統.exe`。之後程式開啟時會自動檢查新版，右上角出現「更新」按一下即可，設定與紀錄都會保留。
-
-目前版本：**v1.9**（2026-11-30）　版本號定義在 `crm_fill.py` 的 `APP_VERSION`
+[![Version](https://img.shields.io/badge/version-1.11-blue)](https://github.com/hypernet-nelson/expense-report/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078D6)](#-下載與安裝)
+[![Python](https://img.shields.io/badge/python-3.9-3776AB?logo=python&logoColor=white)](#2-開發環境)
 
 把費用明細自動填進公司 WebCRM「費用申請單建立作業」的單身。
-資料來源可以是 Google 日曆（自動算公里數與油資）、Excel 範本，或在程式裡手動輸入。
+資料來源可以是 **Google 日曆**（自動算公里數與油資）、**Excel 範本**，或在程式裡手動輸入。
 程式填完就停下來，**不會**按「結束編輯」，也**不會**送簽，最後由使用者自己檢查。
 
-> 給一般使用者看的操作說明在 `使用說明.txt`（打包時會一起放進發佈資料夾）。
+<p align="center">
+  <img src="assets/home.png" width="900" alt="首頁：選擇資料來源，上方是 4 個步驟">
+</p>
+<p align="center"><sub>↑ 首頁：照上方 4 個步驟走——選擇資料來源 → 選擇行程 → 確認單身 → 上傳到 CRM。</sub></p>
+
+## ✨ 特色
+
+- **從 Google 日曆產生單身** — 行程標題變備註、地點用 Google 地圖算開車公里數，金額＝公里 × 油資補助。
+- **說明欄關鍵字** — 第一行寫案號與客戶名稱；「停車費 40」「ETC 60」「耗材 40 買壓條」各自另成一筆。
+- **三種里程算法** — 只算當天最遠（預設）、依序串接、每個地點各自來回。
+- **防呆** — 類別與項目代號白名單、必填檢查；CRM 跳出任何訊息就立刻停下來報錯，不會亂填。
+- **填完會核對** — 全部填完後回讀 CRM 單身與來源資料比對，產生「填寫結果」對照表。
+- **中斷可接續** — 用同一份資料再按「開始填寫」，會先核對已存的筆數再從中斷處繼續；同一份資料填過會先警告。
+- **帳密加密** — 密碼與日曆網址用 Windows DPAPI 加密，綁這台電腦的 Windows 帳戶。
+- **自動更新** — 開啟時檢查新版，按一下「更新」就換新，設定與紀錄都保留。
+
+## 🚀 下載與安裝
+
+1. 到 [Releases](https://github.com/hypernet-nelson/expense-report/releases) 下載最新的 `AIExpenseReport.zip`。
+2. 解壓縮到任何資料夾，執行 `AI智能報帳系統.exe`（不用安裝；請不要只複製裡面的執行檔）。
+3. Windows 如果跳出「已保護您的電腦」，按「其他資訊」→「仍要執行」。
+
+需要 Windows 10 或 11 與 Microsoft Edge（Windows 內建），並連得到公司的 CRM 與網路。
+
+## ⚡ 怎麼用
+
+**第一次使用**：到「設定」頁填自己的 CRM 帳號、密碼，按「測試登入」，出現「登入成功」後按「儲存設定」。
+要用 Google 日曆的話，在首頁點「從 Google 日曆產生」，程式會一步一步教你複製「iCal 非公開網址」貼上。
+
+**每次報帳**：
+
+| 步驟 | 做什麼 |
+|---|---|
+| 1. 選擇資料來源 | Google 日曆、匯入 Excel，或空白表格自己填 |
+| 2. 選擇行程 | 只有 Google 日曆才有：選期間、讀取、勾選要報的行程 |
+| 3. 確認單身 | 在表格裡點兩下就能修改；紅框是必填，黃色「未填」是提醒（仍可上傳） |
+| 4. 上傳到 CRM | 按「開始填寫」；填寫中請不要操作電腦，要中止按上方紅色的「停止填寫」 |
+
+填完到瀏覽器檢查，沒問題自己按「結束編輯」再送簽。完整的操作說明在 [`使用說明.txt`](使用說明.txt)。
+
+> **注意**：CRM 是邊填邊存的，按下「開始填寫」就會產生申請單號。不要的單請自己到 CRM 作廢。
+
+### Google 日曆要怎麼寫
+
+行程照下圖的方式填，程式就讀得到案號、停車費、耗材與 ETC（程式裡按「! 使用規則說明」也看得到這張圖）：
+
+<p align="center">
+  <img src="說明圖片/rules.png" width="820" alt="Google 日曆的填寫規則：標題、日期、地點、案號與客戶名稱、停車費、耗材、ETC">
+</p>
+
+### 版本與更新
+
+「關於」分頁可以看目前版本、檢查更新，以及每一版的更新內容。
+
+<p align="center">
+  <img src="assets/about.png" width="820" alt="關於分頁：版本資訊、檢查更新與版本紀錄">
+</p>
 
 ---
+
+# 給開發者
 
 ## 1. 專案結構
 
 ```
-AI_CRM_HY/
+expense-report/
 ├─ crm_gui.py            操作視窗（PySide6）：4 步驟流程、設定頁、日曆教學、執行時的進度視窗
 ├─ crm_fill.py           核心：設定讀寫（DPAPI 加密）、Excel 讀取與檢查、範本產生、Playwright 自動填 CRM、結果報表
 ├─ calendar_sync.py      Google 日曆（iCal）→ 單身；用 Google 地圖算開車公里數（有快取）
@@ -28,7 +86,8 @@ AI_CRM_HY/
 ├─ icon/                 logo.png（視窗圖示）、logo.ico（打包 exe 用）
 ├─ 表格範本/              費用申請單範本.xlsx（程式也可以用 create_template() 重新產生）
 ├─ 說明圖片/              程式內「iCal 教學」「日曆使用規則」對話框用的圖（ical_1~5.png、rules.png）
-└─ docs/                 介面截圖
+├─ assets/               這份說明用的截圖
+└─ 開發紀錄.md            每一輪的需求、做法、測試結果與踩過的坑
 ```
 
 程式執行後會在程式旁邊自動產生下列檔案／資料夾（含個人資料，**不要**提交或轉發）：
@@ -50,7 +109,7 @@ AI_CRM_HY/
 - Microsoft Edge（Playwright 用 `channel="msedge"`，不需要另外下載 Playwright 瀏覽器）
 
 ```bash
-pip install -r requirements.txt
+pip install PySide6 playwright openpyxl icalendar recurring-ical-events requests
 python crm_gui.py              # 開 GUI
 python crm_gui.py --selftest   # 不開視窗，自我檢查（相依套件、日曆解析、瀏覽器啟動），結果寫到 logs/
 python crm_fill.py 檔案.xlsx [--doc 既有單號] [--headless] [--no-keep] [--shot 截圖.png]   # 命令列直接填單（測試用）
@@ -98,7 +157,7 @@ python crm_fill.py 檔案.xlsx [--doc 既有單號] [--headless] [--no-keep] [--
 
 ---
 
-## 5. 開發過程（版本紀錄）
+## 5. 版本紀錄
 
 完整的逐輪開發過程、測試結果與踩過的坑請看 **[`開發紀錄.md`](開發紀錄.md)**。
 
@@ -110,13 +169,15 @@ python crm_fill.py 檔案.xlsx [--doc 既有單號] [--headless] [--no-keep] [--
 | v1.6 | 2026-10-16 | 里程預設「只算當天最遠」（其他地點不另列）、「沒勾的加入排除名單」 |
 | v1.7 | 2026-10-23 | 修正 IPv6 不通的網路（如家用 WiFi）讀 Google 日曆卡住 |
 | v1.8 | 2026-11-30 | 里程計算新增第 3 種「每個地點各自來回」（每趟都從起點出發再回起點，去程＋回程分別查 Google 路線） |
-| v1.9 | 2026-11-30 | GitHub 自動更新（開啟時檢查、一鍵更新、保留個人資料）＋「關於」分頁與版本紀錄。**目前版本** |
+| v1.9 | 2026-11-30 | GitHub 自動更新（開啟時檢查、一鍵更新、保留個人資料）＋「關於」分頁與版本紀錄 |
+| v1.10 | 2026-12-01 | 行程說明欄寫「ETC 60」會另外產生一筆過路費（593014） |
+| v1.11 | 2026-12-01 | 「使用規則說明」圖片加上 ETC 的寫法，範例改成 4 筆單身。**目前版本** |
 
-各版的發佈 zip 是打包後的執行檔，交接時已移除，需要時依第 3 節重新打包。
+各版的執行檔在 [Releases](https://github.com/hypernet-nelson/expense-report/releases)；要自己打包請看第 3 節。
 
 ---
 
-## 6. 已知限制／交接注意
+## 6. 已知限制
 
 - **CRM 改版風險**：填單是靠 Playwright 操作 WebCRM 的畫面（元件 ID 如 `GridUserControl1`），CRM 畫面一改就要跟著修。程式偵測到不對會停下來報錯，不會亂填。
 - **Google 地圖改版風險**：公里數是讀 Google 地圖網頁的結果，不是用 API，地圖網頁一改就要調 `MapsRouter`。
